@@ -34,12 +34,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = mysqli_prepare($conn, "INSERT INTO users (nama, username, password, role) VALUES (?, ?, ?, ?)");
                 mysqli_stmt_bind_param($stmt, "ssss", $nama, $username, $hash, $role);
 
-                if (mysqli_stmt_execute($stmt)) {
+                try {
+                    mysqli_stmt_execute($stmt);
                     $pesan = "Akun user berhasil ditambahkan.";
-                } else {
-                    $pesan = (mysqli_errno($conn) == 1062)
+                } catch (mysqli_sql_exception $e) {
+                    $pesan = ($e->getCode() == 1062)
                         ? "Username sudah digunakan, pilih username lain."
-                        : "Gagal menambah user: " . mysqli_error($conn);
+                        : "Gagal menambah user: " . $e->getMessage();
                     $tipe_pesan = "danger";
                 }
                 mysqli_stmt_close($stmt);
@@ -54,12 +55,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 mysqli_stmt_bind_param($stmt, "sssi", $nama, $username, $role, $id_user);
             }
 
-            if (mysqli_stmt_execute($stmt)) {
+            try {
+                mysqli_stmt_execute($stmt);
                 $pesan = "Data user berhasil diperbarui.";
-            } else {
-                $pesan = (mysqli_errno($conn) == 1062)
+            } catch (mysqli_sql_exception $e) {
+                $pesan = ($e->getCode() == 1062)
                     ? "Username sudah dipakai akun lain."
-                    : "Gagal mengubah user: " . mysqli_error($conn);
+                    : "Gagal mengubah user: " . $e->getMessage();
                 $tipe_pesan = "danger";
             }
             mysqli_stmt_close($stmt);
@@ -101,31 +103,12 @@ if ($cari !== '') {
     $result = mysqli_query($conn, "SELECT id_user, nama, username, role FROM users ORDER BY id_user DESC");
 }
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Users - Sistem Klinik & Apotek</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="../index.php">Klinik & Apotek</a>
-        <div class="d-flex align-items-center text-white gap-3">
-            <a href="../index.php" class="text-white text-decoration-none small">Dashboard</a>
-            <span class="small"><?= htmlspecialchars($_SESSION['nama']); ?> (<?= htmlspecialchars($_SESSION['role']); ?>)</span>
-            <a href="../auth/logout.php" class="btn btn-outline-light btn-sm">Logout</a>
-        </div>
-    </div>
-</nav>
+<?php $page_title = 'Manajemen Users'; require_once __DIR__ . '/../includes/header.php'; ?>
 
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <h4 class="mb-0">Manajemen Users</h4>
-        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">+ Tambah User</button>
+        <button class="btn btn-vela btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">+ Tambah User</button>
     </div>
 
     <?php if ($pesan): ?>
@@ -169,7 +152,7 @@ if ($cari !== '') {
                             <td><?= htmlspecialchars($row['username']); ?></td>
                             <td><span class="badge bg-secondary"><?= htmlspecialchars(ucfirst($row['role'])); ?></span></td>
                             <td class="text-center text-nowrap">
-                                <button class="btn btn-warning btn-sm py-0 px-2"
+                                <button class="btn btn-light border btn-sm py-0 px-2"
                                     onclick="isiModalEdit(
                                         <?= (int)$row['id_user']; ?>,
                                         '<?= htmlspecialchars($row['nama'], ENT_QUOTES); ?>',
@@ -179,7 +162,7 @@ if ($cari !== '') {
                                     data-bs-toggle="modal" data-bs-target="#modalEdit">Edit</button>
                                 <?php if ((int)$row['id_user'] !== (int)$_SESSION['id_user']): ?>
                                     <a href="users.php?hapus=<?= (int)$row['id_user']; ?>"
-                                       class="btn btn-danger btn-sm py-0 px-2"
+                                       class="btn btn-light border text-danger btn-sm py-0 px-2"
                                        onclick="return confirm('Yakin ingin menghapus akun ini?')">Hapus</a>
                                 <?php endif; ?>
                             </td>
@@ -221,16 +204,17 @@ if ($cari !== '') {
                 <div class="mb-2">
                     <label class="form-label small">Role *</label>
                     <select name="role" class="form-select form-select-sm" required>
-                        <option value="admin">Admin</option>
+                        <option value="super_admin">Super Admin</option>
+                        <option value="admin_loket">Admin Loket</option>
+                        <option value="admin_kasir">Admin Kasir</option>
                         <option value="dokter">Dokter</option>
                         <option value="apoteker">Apoteker</option>
-                        <option value="petugas">Petugas</option>
                     </select>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+                <button type="submit" class="btn btn-vela btn-sm">Simpan</button>
             </div>
         </form>
     </div>
@@ -262,22 +246,22 @@ if ($cari !== '') {
                 <div class="mb-2">
                     <label class="form-label small">Role *</label>
                     <select name="role" id="edit_role" class="form-select form-select-sm" required>
-                        <option value="admin">Admin</option>
+                        <option value="super_admin">Super Admin</option>
+                        <option value="admin_loket">Admin Loket</option>
+                        <option value="admin_kasir">Admin Kasir</option>
                         <option value="dokter">Dokter</option>
                         <option value="apoteker">Apoteker</option>
-                        <option value="petugas">Petugas</option>
                     </select>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-warning btn-sm">Update</button>
+                <button type="submit" class="btn btn-light border btn-sm">Update</button>
             </div>
         </form>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 function isiModalEdit(id, nama, username, role) {
     document.getElementById('edit_id').value = id;
@@ -286,5 +270,4 @@ function isiModalEdit(id, nama, username, role) {
     document.getElementById('edit_role').value = role;
 }
 </script>
-</body>
-</html>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

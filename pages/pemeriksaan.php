@@ -160,31 +160,12 @@ function badgeStatus($status) {
     };
 }
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pemeriksaan - Sistem Klinik & Apotek</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="../index.php">Klinik & Apotek</a>
-        <div class="d-flex align-items-center text-white gap-3">
-            <a href="../index.php" class="text-white text-decoration-none small">Dashboard</a>
-            <span class="small"><?= htmlspecialchars($_SESSION['nama']); ?> (<?= htmlspecialchars($_SESSION['role']); ?>)</span>
-            <a href="../auth/logout.php" class="btn btn-outline-light btn-sm">Logout</a>
-        </div>
-    </div>
-</nav>
+<?php $page_title = 'Pemeriksaan'; require_once __DIR__ . '/../includes/header.php'; ?>
 
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <h4 class="mb-0">Data Pemeriksaan</h4>
-        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">+ Tambah Pemeriksaan</button>
+        <button class="btn btn-vela btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">+ Tambah Pemeriksaan</button>
     </div>
 
     <?php if ($pesan): ?>
@@ -252,7 +233,7 @@ function badgeStatus($status) {
                             </td>
                             <td><span class="badge <?= badgeStatus($row['status']); ?>"><?= ucfirst($row['status']); ?></span></td>
                             <td class="text-center text-nowrap">
-                                <button class="btn btn-warning btn-sm py-0 px-2"
+                                <button class="btn btn-light border btn-sm py-0 px-2"
                                     onclick="isiModalEdit(
                                         <?= (int)$row['id_pemeriksaan']; ?>,
                                         <?= (int)$row['id_pasien']; ?>,
@@ -265,7 +246,7 @@ function badgeStatus($status) {
                                     )"
                                     data-bs-toggle="modal" data-bs-target="#modalEdit">Edit</button>
                                 <a href="pemeriksaan.php?hapus=<?= (int)$row['id_pemeriksaan']; ?>"
-                                   class="btn btn-danger btn-sm py-0 px-2"
+                                   class="btn btn-light border text-danger btn-sm py-0 px-2"
                                    onclick="return confirm('Yakin ingin menghapus data pemeriksaan ini?')">Hapus</a>
                             </td>
                         </tr>
@@ -344,7 +325,7 @@ function badgeStatus($status) {
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+                <button type="submit" class="btn btn-vela btn-sm">Simpan</button>
             </div>
         </form>
     </div>
@@ -412,13 +393,12 @@ function badgeStatus($status) {
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-warning btn-sm">Update</button>
+                <button type="submit" class="btn btn-light border btn-sm">Update</button>
             </div>
         </form>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 function isiModalEdit(id, pasien, dokter, tgl, keluhan, catatan, status, diagnosis) {
     document.getElementById('edit_id').value = id;
@@ -431,5 +411,4 @@ function isiModalEdit(id, pasien, dokter, tgl, keluhan, catatan, status, diagnos
     document.getElementById('edit_diagnosis').value = diagnosis;
 }
 </script>
-</body>
-</html>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>
